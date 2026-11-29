@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Interview</title>
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--text:#1f2328;--muted:#6b7280;--accent:#2563eb;--danger:#dc2626;--ok:#16a34a;--warn:#b45309;--border:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#111315;--card:#1a1d21;--text:#e8eaed;--muted:#9aa0a6;--accent:#60a5fa;--danger:#f87171;--ok:#4ade80;--warn:#fbbf24;--border:#2c3036}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.q{font-size:20px;font-weight:600;line-height:1.4;margin:6px 0 4px}
+.tag{font-size:13px;color:var(--muted)}
+button{font:inherit;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:9px 16px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.rec{background:var(--danger);border-color:var(--danger);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text)}
+textarea{width:100%;min-height:110px;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);resize:vertical;margin-top:8px}
+audio{width:100%;margin-top:12px}
+.status{color:var(--muted);margin-top:12px}
+.warn{color:var(--warn)} .err{color:var(--danger)} .ok{color:var(--ok)}
+.timer{font-variant-numeric:tabular-nums;color:var(--danger);font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+.quote{color:var(--muted);font-style:italic}
+.hidden{display:none}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px}
+.progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.progress div{height:100%;background:var(--accent);width:0;transition:width .3s}
+ul.steps{list-style:none;padding:0;margin:10px 0 0}
+ul.steps li{padding:8px 0;border-bottom:1px solid var(--border)}
+.phase{font-size:13px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Interview</h1>
+  <p class="sub">Your answers are judged on their content, not on your accent.</p>
+
+  <!-- START -->
+  <section id="start" class="card">
+    <p><b>How it works</b></p>
+    <p><span class="phase">Part 1</span><br>Answer all the questions by speaking into your microphone. Nothing is scored yet.</p>
+    <p><span class="phase">Part 2</span><br>After the last question, your answers are converted to text. You check the text, then everything is scored together.</p>
+    <div class="row">
+      <label>Questions
+        <select id="count"><option>3</option><option selected>5</option><option>10</option></select>
+      </label>
+      <label>Spoken language
+        <select id="lang">
+          <option value="en" selected>English</option>
+          <option value="hi">Hindi</option>
+          <option value="">Auto-detect</option>
+        </select>
+      </label>
+    </div>
+    <div class="row"><button class="primary" id="startBtn">Start interview</button></div>
+    <div id="startMsg" class="status"></div>
+  </section>
+
+  <!-- PART 1: RECORD ALL -->
+  <section id="record" class="hidden">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="card">
+      <span class="phase">Part 1: Record your answers</span>
+      <div class="tag" id="qnum" style="margin-top:8px"></div>
+      <div class="q" id="qtext"></div>
+      <div class="row"><button id="speakBtn">Read question aloud</button></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-top:0">
+        <button class="primary" id="recBtn">Record answer</button>
+        <span class="timer hidden" id="timer">0:00</span>
+      </div>
+      <div class="status" id="recStatus">Click Record and start speaking. (Maximum 3 minutes.)</div>
+      <div id="playback" class="hidden">
+        <audio id="player" controls></audio>
+        <div class="tag" style="margin-top:6px">Listen to your answer. Not happy? Click "Record again".</div>
+        <div class="row"><button class="primary" id="nextBtn">Next question</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 2a: UPLOAD + TRANSCRIBE -->
+  <section id="checking" class="hidden">
+    <div class="card">
+      <span class="phase">Part 2: Checking your answers</span>
+      <p>Your answers are being converted to text. The first time can take several minutes. Please keep this page open.</p>
+      <ul class="steps" id="checklist"></ul>
+      <div class="status" id="checkMsg"></div>
+      <div class="row"><button id="retryBtn" class="hidden">Retry failed answers</button></div>
+    </div>
+  </section>
+
+  <!-- PART 2b: REVIEW TRANSCRIPTS -->
+  <section id="review" class="hidden">
+    <div class="card">
+      <span class="phase">Part 2: Check your text</span>
+      <p>Read each answer below. If the system misheard a word, fix it. Then confirm to send everything for scoring.</p>
+    </div>
+    <div id="reviewList"></div>
+    <div class="card">
+      <div class="row" style="margin-top:0"><button class="primary" id="confirmBtn">Confirm all and get scores</button></div>
+      <div class="status" id="confirmMsg"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <span class="phase">Results</span>
+      <p id="overall" style="font-size:18px;font-weight:600"></p>
+      <div id="needsReview" class="warn"></div>
+    </div>
+    <div id="resultList"></div>
+    <div class="row"><button class="primary" onclick="location.reload()">Start again</button></div>
+  </section>
+</main>
+
+<script>
+const BANK = [
+  {text:"A page in your application has become slow, and you suspect a database query. How would you find the cause and fix it?", criteria:["Correctness","Depth","Structure","Practical approach"]},
+  {text:"What makes a REST API well designed? Explain with an example, such as an API for a to-do list app.", criteria:["Correctness","Depth","Examples","Structure"]},
+  {text:"When would you choose a relational database like PostgreSQL, and when would you choose a NoSQL database like MongoDB?", criteria:["Correctness","Depth","Trade-off reasoning","Examples"]},
+  {text:"Your service is failing in production and users are affected. Walk me through what you do in the first hour.", criteria:["Problem-solving","Prioritisation","Communication plan","Structure"]},
+  {text:"What is the difference between unit tests and integration tests, and how do you decide how many of each to write?", criteria:["Correctness","Depth","Trade-off reasoning","Examples"]},
+  {text:"When you review a teammate's code, what do you look for, and how do you give feedback?", criteria:["Depth","Practical approach","Collaboration","Structure"]},
+  {text:"Two developers changed the same lines of a file and now there is a merge conflict. How do you resolve it, and how can a team reduce such conflicts?", criteria:["Correctness","Practical approach","Depth","Structure"]},
+  {text:"What is caching, when would you add it to a system, and what problems can it cause?", criteria:["Correctness","Depth","Trade-off reasoning","Examples"]},
+  {text:"Describe a technical project you worked on. What was your part, one decision you made, and what would you do differently now?", criteria:["Depth","Technical reasoning","Ownership","Structure"]},
+  {text:"Tell me about a time you had to learn a new technology quickly to get a task done. How did you approach it?", criteria:["Problem-solving","Practical approach","Examples","Structure"]}
+];
+const MAX_SECONDS = 180;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function show(id, on=true){ $(id).classList.toggle("hidden", !on); }
+function el(tag, props={}, ...kids){
+  const e = document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else e[k]=v; }
+  kids.forEach(k => e.append(k)); return e;
+}
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok){ let m = r.statusText; try{ const j = await r.json(); m = j.detail || JSON.stringify(j); }catch(e){} throw new Error(m); }
+  return r.json();
+}
+
+const S = {qs:[], ids:[], i:0, lang:"en", recs:[], ans:[], rec:null, chunks:[], stream:null, tick:null, stopTimer:null, t0:0};
+
+/* ---------- START ---------- */
+$("startBtn").onclick = async () => {
+  try{
+    $("startMsg").textContent = "Preparing your interview...";
+    const n = parseInt($("count").value, 10);
+    S.lang = $("lang").value;
+    S.qs = [...BANK].sort(() => Math.random() - .5).slice(0, n);
+    const res = await api("/interviews", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({role:"Software Developer", questions:S.qs})});
+    S.ids = res.question_ids;
+    S.recs = S.qs.map(() => null);
+    S.ans = S.qs.map(() => ({id:null, status:"pending", orig:"", low:[], warn:false, err:"", score:null}));
+    show("start", false); show("record", true);
+    showQuestion();
+  }catch(e){ $("startMsg").innerHTML = ""; $("startMsg").append(el("span", {class:"err", text:"Could not start: " + e.message + ". Is the backend running?"})); }
+};
+
+/* ---------- PART 1: RECORD ALL ---------- */
+function showQuestion(){
+  $("qnum").textContent = "Question " + (S.i + 1) + " of " + S.qs.length;
+  $("qtext").textContent = S.qs[S.i].text;
+  $("bar").style.width = (S.i / S.qs.length * 100) + "%";
+  $("recBtn").textContent = "Record answer"; $("recBtn").className = "primary";
+  $("recStatus").textContent = "Click Record and start speaking. (Maximum 3 minutes.)";
+  show("timer", false); show("playback", false);
+  $("nextBtn").textContent = (S.i + 1 >= S.qs.length) ? "Finish recording and check my answers" : "Next question";
+  speechSynthesis.cancel();
+}
+
+$("speakBtn").onclick = () => { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(S.qs[S.i].text)); };
+
+$("recBtn").onclick = async () => {
+  if(S.rec && S.rec.state === "recording"){ S.rec.stop(); return; }
+  try{
+    speechSynthesis.cancel();
+    S.stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    $("recStatus").innerHTML = ""; $("recStatus").append(el("span", {class:"err", text:"Microphone blocked. Allow microphone access in your browser and try again."})); return;
+  }
+  const mime = ["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  S.rec = mime ? new MediaRecorder(S.stream, {mimeType:mime}) : new MediaRecorder(S.stream);
+  S.chunks = [];
+  S.rec.ondataavailable = e => { if(e.data.size) S.chunks.push(e.data); };
+  S.rec.onstop = () => {
+    clearInterval(S.tick); clearTimeout(S.stopTimer);
+    S.stream.getTracks().forEach(t => t.stop());
+    const type = S.rec.mimeType || "audio/webm";
+    const blob = new Blob(S.chunks, {type});
+    show("timer", false);
+    if(blob.size < 2000){
+      $("recStatus").innerHTML = ""; $("recStatus").append(el("span", {class:"err", text:"No sound captured. Check your microphone and record again."}));
+      $("recBtn").textContent = "Record answer"; $("recBtn").className = "primary"; return;
+    }
+    S.recs[S.i] = {blob, type};
+    $("player").src = URL.createObjectURL(blob);
+    show("playback", true);
+    $("recBtn").textContent = "Record again"; $("recBtn").className = "primary";
+    $("recStatus").textContent = "Answer recorded.";
+  };
+  S.rec.start();
+  S.t0 = Date.now(); show("timer", true); show("playback", false);
+  S.tick = setInterval(() => { const s = Math.floor((Date.now() - S.t0)/1000); $("timer").textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }, 250);
+  S.stopTimer = setTimeout(() => { if(S.rec.state === "recording") S.rec.stop(); }, MAX_SECONDS * 1000);
+  $("recBtn").textContent = "Stop"; $("recBtn").className = "rec";
+  $("recStatus").textContent = "Recording... speak clearly, then click Stop.";
+};
+
+$("nextBtn").onclick = () => {
+  S.i++;
+  if(S.i >= S.qs.length){ show("record", false); show("checking", true); runChecking(); }
+  else showQuestion();
+};
+
+/* ---------- PART 2a: UPLOAD + TRANSCRIBE ---------- */
+const STATUS_TEXT = {pending:"Waiting", uploading:"Uploading...", transcribing:"Converting speech to text...", ready:"Ready", failed:"Failed"};
+
+function renderChecklist(){
+  const ul = $("checklist"); ul.innerHTML = "";
+  S.ans.forEach((a, i) => {
+    const li = el("li", {}, el("b", {text:"Question " + (i+1) + ": "}),
+      el("span", {class: a.status === "ready" ? "ok" : a.status === "failed" ? "err" : "", text: STATUS_TEXT[a.status] + (a.err ? " (" + a.err + ")" : "")}));
+    ul.appendChild(li);
+  });
+}
+
+async function uploadOne(i){
+  const a = S.ans[i], r = S.recs[i];
+  a.status = "uploading"; a.err = ""; renderChecklist();
+  try{
+    const created = await api("/questions/" + S.ids[i] + "/answers", {method:"POST"});
+    a.id = created.answer_id;
+    const ext = r.type.includes("mp4") ? ".mp4" : r.type.includes("ogg") ? ".ogg" : ".webm";
+    const fd = new FormData(); fd.append("file", r.blob, "answer" + ext);
+    await api("/answers/" + a.id + "/audio" + (S.lang ? "?language=" + S.lang : ""), {method:"POST", body:fd});
+    a.status = "transcribing";
+  }catch(e){ a.status = "failed"; a.err = e.message; }
+  renderChecklist();
+}
+
+async function runChecking(){
+  show("retryBtn", false); $("checkMsg").textContent = "";
+  renderChecklist();
+  try{
+    for(let i = 0; i < S.ans.length; i++){
+      if(S.ans[i].status === "ready" || S.ans[i].status === "transcribing") continue;
+      await uploadOne(i);
+    }
+    while(S.ans.some(a => a.status === "transcribing")){
+      await sleep(2000);
+      for(const a of S.ans){
+        if(a.status !== "transcribing") continue;
+        const tr = await api("/answers/" + a.id + "/transcript");
+        if(tr.status === "failed"){ a.status = "failed"; a.err = "could not transcribe"; }
+        else if(tr.status === "ready_for_review" || tr.status === "needs_review"){
+          a.status = "ready"; a.orig = tr.text || ""; a.low = tr.low_confidence_words || [];
+          a.warn = tr.status === "needs_review" || !a.orig.trim();
+        }
+      }
+      renderChecklist();
+    }
+  }catch(e){ $("checkMsg").textContent = "Problem: " + e.message; }
+  if(S.ans.every(a => a.status === "ready")){ show("checking", false); showReview(); }
+  else { $("checkMsg").textContent = $("checkMsg").textContent || "Some answers failed. Check the server terminal, then retry."; show("retryBtn", true); }
+}
+$("retryBtn").onclick = runChecking;
+
+/* ---------- PART 2b: REVIEW TRANSCRIPTS ---------- */
+function showReview(){
+  const list = $("reviewList"); list.innerHTML = "";
+  S.ans.forEach((a, i) => {
+    const card = el("div", {class:"card"});
+    card.append(el("div", {class:"tag", text:"Question " + (i+1)}), el("div", {class:"q", text:S.qs[i].text}));
+    if(a.warn) card.append(el("div", {class:"warn", text:"Some parts were hard to hear. Please read the text carefully and correct it."}));
+    const ta = el("textarea", {value:a.orig}); ta.id = "tr" + i; card.append(ta);
+    if(a.low.length){
+      const d = el("div", {class:"tag", text:"Words the system was unsure about: "});
+      a.low.forEach(w => d.append(el("span", {class:"chip", text:w.word}))); card.append(d);
+    }
+    list.append(card);
+  });
+  show("review", true);
+}
+
+/* ---------- SCORING ---------- */
+$("confirmBtn").onclick = async () => {
+  $("confirmBtn").disabled = true; $("confirmMsg").textContent = "";
+  try{
+    for(let i = 0; i < S.ans.length; i++){
+      const text = $("tr" + i).value.trim();
+      if(!text) throw new Error("Question " + (i+1) + " has an empty answer. Fill it in or go back and record again.");
+    }
+    for(let i = 0; i < S.ans.length; i++){
+      const a = S.ans[i], text = $("tr" + i).value.trim();
+      if(text !== a.orig.trim())
+        await api("/answers/" + a.id + "/transcript", {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text})});
+      await api("/answers/" + a.id + "/submit", {method:"POST"});
+    }
+    const total = S.ans.length;
+    let done = 0;
+    $("confirmMsg").textContent = "Scoring your answers: 0 of " + total + " done. This can take a few minutes on a local model.";
+    for(let k = 0; k < 400 && done < total; k++){
+      await sleep(3000);
+      for(const a of S.ans){
+        if(a.score) continue;
+        try{ a.score = await api("/answers/" + a.id + "/score"); done++; }catch(e){
+          const st = await api("/answers/" + a.id + "/transcript");
+          if(st.status === "failed") throw new Error("Scoring failed. Make sure Ollama is running and the model is downloaded.");
+        }
+      }
+      $("confirmMsg").textContent = "Scoring your answers: " + done + " of " + total + " done.";
+    }
+    if(done < total) throw new Error("Scoring is taking too long.");
+    showResults();
+  }catch(e){
+    $("confirmMsg").innerHTML = ""; $("confirmMsg").append(el("span", {class:"err", text:e.message})); $("confirmBtn").disabled = false;
+  }
+};
+
+function showResults(){
+  show("review", false); show("results", true);
+  const list = $("resultList"); list.innerHTML = "";
+  let sum = 0, cnt = 0, flagged = false;
+  S.ans.forEach((a, i) => {
+    const card = el("div", {class:"card"});
+    card.append(el("div", {class:"tag", text:"Question " + (i+1)}), el("div", {class:"q", text:S.qs[i].text}));
+    const tbody = el("tbody");
+    a.score.criteria_scores.forEach(c => {
+      sum += c.score; cnt++;
+      const q = c.evidence_quote ? '"' + c.evidence_quote + '"' + (c.evidence_verified ? "" : "  (not found in transcript)") : "-";
+      tbody.append(el("tr", {}, el("td", {text:c.criterion}), el("td", {text:Math.round(c.score / 5 * 100) + "%"}), el("td", {class:"quote", text:q})));
+    });
+    card.append(el("table", {}, el("thead", {}, el("tr", {}, el("th", {text:"Criterion"}), el("th", {text:"Score"}), el("th", {text:"Evidence from your answer"}))), tbody));
+    if(a.score.needs_human_review){ flagged = true; card.append(el("div", {class:"warn", text:"A human reviewer will double-check this score."})); }
+    list.append(card);
+  });
+  $("overall").textContent = "Overall average: " + (cnt ? (sum / cnt).toFixed(1) : "0") + " / 5";
+  $("needsReview").textContent = flagged ? "Some answers are marked for human review." : "";
+}
+</script>
+</body>
+</html>
