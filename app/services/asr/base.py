@@ -15,6 +15,7 @@ class ASRResult:
     words: list[Word] = field(default_factory=list)
     avg_confidence: float = 0.0
     model_name: str = ""
+    duration: float = 0.0
 
 
 class ASRService(Protocol):

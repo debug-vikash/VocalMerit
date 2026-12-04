@@ -1,3 +1,5 @@
+import threading
+
 from faster_whisper import WhisperModel
 
 from app.config import settings
@@ -8,19 +10,23 @@ class WhisperASR:
     """Local, free speech-to-text using faster-whisper."""
 
     def __init__(self):
-        self._model = None
+        self._model: WhisperModel | None = None
+        self._load_lock = threading.Lock()
 
-    def _load(self) -> WhisperModel:
-        if self._model is None:  # lazy load: first call downloads the model
-            self._model = WhisperModel(
-                settings.whisper_model,
-                device=settings.whisper_device,
-                compute_type=settings.whisper_compute_type,
-            )
+    def load(self) -> WhisperModel:
+        """Load the Whisper model once and reuse it across requests."""
+        if self._model is None:
+            with self._load_lock:
+                if self._model is None:
+                    self._model = WhisperModel(
+                        settings.whisper_model,
+                        device=settings.whisper_device,
+                        compute_type=settings.whisper_compute_type,
+                    )
         return self._model
 
     def transcribe(self, audio_path: str, language: str | None = None) -> ASRResult:
-        model = self._load()
+        model = self.load()
         # language=None lets Whisper auto-detect. Passing a hint (e.g. "en", "hi")
         # often helps with accented or code-mixed speech.
         segments, info = model.transcribe(
@@ -38,12 +44,14 @@ class WhisperASR:
                 words.append(Word(text=w.word.strip(), probability=w.probability))
 
         avg = sum(w.probability for w in words) / len(words) if words else 0.0
+        duration = round(float(getattr(info, "duration", 0.0) or 0.0), 2)
         return ASRResult(
-            text=" ".join(parts),
-            language=info.language,
+            text=" ".join(parts).strip(),
+            language=info.language or "en",
             words=words,
             avg_confidence=avg,
             model_name=f"faster-whisper/{settings.whisper_model}",
+            duration=duration,
         )
 
 
