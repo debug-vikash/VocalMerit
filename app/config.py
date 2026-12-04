@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     upload_dir: str = "./uploads"
 
     # Whisper (runs locally, free)
-    whisper_model: str = "small"  # tiny | base | small | medium | large-v3
+    whisper_model: str = "base"  # tiny | base | small | medium | large-v3
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
     min_avg_confidence: float = 0.75
@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     ollama_model: str = "llama3.1:8b"
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
+
+    # JWT Authentication
+    jwt_secret_key: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
 
 
 settings = Settings()

@@ -1,0 +1,362 @@
+[
+  {
+    "id": "java-01",
+    "stream": "Computer Science",
+    "subject": "Java",
+    "topic": "Core Java",
+    "difficulty": "Easy",
+    "question": "What is the difference between == and .equals() in Java, and when should you override hashCode()?",
+    "reference_answer": "== compares primitive values or object references (memory addresses), while .equals() compares logical equality when overridden. Whenever you override .equals(), you must also override hashCode() so equal objects produce the same hash code in hash-based collections like HashMap and HashSet.",
+    "key_concepts": ["reference equality", "logical equality", "hashCode contract", "HashMap"]
+  },
+  {
+    "id": "java-02",
+    "stream": "Computer Science",
+    "subject": "Java",
+    "topic": "Collections & Concurrency",
+    "difficulty": "Medium",
+    "question": "How does HashMap handle hash collisions internally in Java 8+, and why is ConcurrentHashMap preferred in multithreaded code?",
+    "reference_answer": "HashMap stores entries in buckets as a linked list and converts a bucket to a balanced red-black tree once it exceeds the treeify threshold (8) and table capacity is at least 64. ConcurrentHashMap uses fine-grained bucket-level synchronization (CAS and synchronized on bin heads) instead of locking the whole map.",
+    "key_concepts": ["buckets", "red-black tree", "ConcurrentHashMap", "CAS"]
+  },
+  {
+    "id": "java-03",
+    "stream": "Computer Science",
+    "subject": "Java",
+    "topic": "JVM & Memory",
+    "difficulty": "Hard",
+    "question": "Explain how the Java Memory Model guarantees visibility with volatile and how garbage collection generations work.",
+    "reference_answer": "The volatile keyword prevents instruction reordering across the volatile access and flushes writes to main memory so other threads see the latest value. Generational GC divides the heap into Young (Eden, S0, S1) and Old generations, collecting short-lived objects frequently via minor GC and long-lived objects via major/mixed GC.",
+    "key_concepts": ["happens-before", "volatile", "Young Generation", "Old Generation"]
+  },
+  {
+    "id": "py-01",
+    "stream": "Computer Science",
+    "subject": "Python",
+    "topic": "Data Structures",
+    "difficulty": "Easy",
+    "question": "What is the difference between a list and a tuple in Python, and when would you choose a tuple?",
+    "reference_answer": "Lists are mutable dynamic arrays, whereas tuples are immutable sequences. Tuples are preferred for fixed heterogeneous records, safer read-only data, slightly lower memory overhead, and as dictionary keys when all elements are hashable.",
+    "key_concepts": ["mutability", "immutability", "hashable", "memory overhead"]
+  },
+  {
+    "id": "py-02",
+    "stream": "Computer Science",
+    "subject": "Python",
+    "topic": "Functions & Iterators",
+    "difficulty": "Medium",
+    "question": "How do Python generators work, and why are they more memory-efficient than returning a full list?",
+    "reference_answer": "Generators use the yield keyword to produce values lazily one at a time, suspending and resuming function state between iterations. Because they do not materialize the entire sequence in memory at once, they allow processing large or infinite streams in O(1) memory.",
+    "key_concepts": ["yield", "lazy evaluation", "iterator protocol", "O(1) memory"]
+  },
+  {
+    "id": "py-03",
+    "stream": "Computer Science",
+    "subject": "Python",
+    "topic": "Concurrency & Runtime",
+    "difficulty": "Hard",
+    "question": "What is the Global Interpreter Lock (GIL) in CPython, and how do you work around it for CPU-bound vs. I/O-bound workloads?",
+    "reference_answer": "The GIL is a mutex in CPython that allows only one thread to execute Python bytecode at a time per process. For I/O-bound tasks, threading or asyncio works well because threads release the GIL while waiting on I/O. For CPU-bound tasks, multiprocessing or C extensions that release the GIL are used to achieve true parallelism.",
+    "key_concepts": ["CPython", "mutex", "asyncio", "multiprocessing"]
+  },
+  {
+    "id": "dbms-01",
+    "stream": "Computer Science",
+    "subject": "DBMS",
+    "topic": "Normalization",
+    "difficulty": "Easy",
+    "question": "What is database normalization, and what problems do 1NF, 2NF, and 3NF solve?",
+    "reference_answer": "Normalization organizes tables to reduce redundancy and update, insert, and delete anomalies. 1NF enforces atomic column values; 2NF removes partial dependencies on a composite key; 3NF removes transitive dependencies between non-key attributes.",
+    "key_concepts": ["redundancy", "anomalies", "partial dependency", "transitive dependency"]
+  },
+  {
+    "id": "dbms-02",
+    "stream": "Computer Science",
+    "subject": "DBMS",
+    "topic": "Transactions & ACID",
+    "difficulty": "Medium",
+    "question": "Explain the ACID properties of a database transaction and give an example of Atomicity and Isolation.",
+    "reference_answer": "Atomicity ensures all operations in a transaction succeed or roll back together (e.g., bank transfer debit and credit). Consistency preserves database invariants. Isolation ensures concurrent transactions do not see uncommitted intermediate states. Durability guarantees committed changes survive crashes via write-ahead logging.",
+    "key_concepts": ["Atomicity", "Consistency", "Isolation", "Durability", "WAL"]
+  },
+  {
+    "id": "dbms-03",
+    "stream": "Computer Science",
+    "subject": "DBMS",
+    "topic": "Indexing & Concurrency",
+    "difficulty": "Hard",
+    "question": "Why do relational databases use B+ Trees for indexes instead of standard binary search trees or hash tables?",
+    "reference_answer": "B+ Trees have high fan-out, keeping tree height very small and minimizing disk I/O per lookup. Storing all data pointers in linked leaf nodes makes both point queries and ordered range scans efficient, unlike hash indexes which cannot support range queries.",
+    "key_concepts": ["B+ Tree", "fan-out", "disk I/O", "range queries"]
+  },
+  {
+    "id": "dbms-04",
+    "stream": "Computer Science",
+    "subject": "DBMS",
+    "topic": "Isolation Levels",
+    "difficulty": "Easy",
+    "question": "What is a dirty read in a database, and which isolation level prevents it?",
+    "reference_answer": "A dirty read occurs when one transaction reads uncommitted changes made by another transaction that may later roll back. Setting the isolation level to Read Committed (or higher) prevents dirty reads.",
+    "key_concepts": ["dirty read", "uncommitted data", "Read Committed"]
+  },
+  {
+    "id": "os-01",
+    "stream": "Computer Science",
+    "subject": "Operating Systems",
+    "topic": "Processes & Threads",
+    "difficulty": "Easy",
+    "question": "What is the difference between a process and a thread?",
+    "reference_answer": "A process is an independent program in execution with its own isolated virtual address space and system resources. A thread is a lightweight execution unit within a process that shares the process's heap, code, and open files while maintaining its own stack and registers.",
+    "key_concepts": ["address space", "shared heap", "private stack", "context switch"]
+  },
+  {
+    "id": "os-02",
+    "stream": "Computer Science",
+    "subject": "Operating Systems",
+    "topic": "Deadlocks",
+    "difficulty": "Medium",
+    "question": "What are the four Coffman conditions required for a deadlock to occur, and how can an OS prevent one?",
+    "reference_answer": "The four conditions are Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait. Deadlock can be prevented by breaking at least one condition, such as enforcing a strict global lock acquisition ordering to eliminate Circular Wait.",
+    "key_concepts": ["Mutual Exclusion", "Hold and Wait", "No Preemption", "Circular Wait"]
+  },
+  {
+    "id": "os-03",
+    "stream": "Computer Science",
+    "subject": "Operating Systems",
+    "topic": "Virtual Memory",
+    "difficulty": "Hard",
+    "question": "Explain how virtual memory paging works, what a page fault is, and what causes thrashing.",
+    "reference_answer": "Paging maps fixed-size virtual pages to physical frames via page tables accelerated by the TLB. A page fault occurs when a referenced page is not in physical memory and must be loaded from disk. Thrashing happens when the working set exceeds available RAM, causing continuous paging and plummeting CPU utilization.",
+    "key_concepts": ["page table", "TLB", "page fault", "thrashing", "working set"]
+  },
+  {
+    "id": "cn-01",
+    "stream": "Computer Science",
+    "subject": "Computer Networks",
+    "topic": "Transport Layer",
+    "difficulty": "Easy",
+    "question": "Compare TCP and UDP. When would you choose UDP over TCP?",
+    "reference_answer": "TCP is connection-oriented, reliable, and ordered using acknowledgments and retransmissions. UDP is connectionless with minimal header overhead and no delivery guarantees. UDP is preferred for real-time audio/video streaming, online gaming, and DNS lookups where low latency matters more than retransmission.",
+    "key_concepts": ["connection-oriented", "reliability", "low latency", "real-time"]
+  },
+  {
+    "id": "cn-02",
+    "stream": "Computer Science",
+    "subject": "Computer Networks",
+    "topic": "Web Protocols",
+    "difficulty": "Medium",
+    "question": "Walk through what happens at the DNS, TCP, and HTTP layers when you enter a URL in a browser.",
+    "reference_answer": "The browser resolves the domain name to an IP address via DNS cache/recursive lookup, establishes a TCP connection via the 3-way handshake (and TLS handshake for HTTPS), sends an HTTP request, receives the HTTP response, and renders the payload.",
+    "key_concepts": ["DNS resolution", "3-way handshake", "TLS", "HTTP request"]
+  },
+  {
+    "id": "cn-03",
+    "stream": "Computer Science",
+    "subject": "Computer Networks",
+    "topic": "Congestion Control",
+    "difficulty": "Hard",
+    "question": "How does TCP congestion control work using slow start and congestion avoidance?",
+    "reference_answer": "TCP maintains a congestion window (cwnd). During slow start, cwnd grows exponentially per RTT until it reaches ssthresh, after which congestion avoidance increases cwnd linearly. On packet loss (timeout or triple duplicate ACK), TCP reduces cwnd and updates ssthresh to relieve network congestion.",
+    "key_concepts": ["cwnd", "slow start", "ssthresh", "congestion avoidance"]
+  },
+  {
+    "id": "dsa-01",
+    "stream": "Computer Science",
+    "subject": "DSA",
+    "topic": "Arrays & Hashing",
+    "difficulty": "Easy",
+    "question": "How can you find two numbers in an unsorted array that sum to a target in O(n) time?",
+    "reference_answer": "Iterate through the array while storing each seen number and its index in a hash map. For each element x, check if (target - x) already exists in the map. This achieves O(n) average time and O(n) space.",
+    "key_concepts": ["hash map", "complement lookup", "O(n) time", "O(n) space"]
+  },
+  {
+    "id": "dsa-02",
+    "stream": "Computer Science",
+    "subject": "DSA",
+    "topic": "Graphs",
+    "difficulty": "Medium",
+    "question": "How do you detect a cycle in a directed graph, and what is the time and space complexity?",
+    "reference_answer": "Run DFS with a 3-state array (unvisited, visiting/in-stack, visited) or use Kahn's topological sort via BFS in-degrees. In DFS, encountering a node in the visiting state indicates a back edge and a cycle. Both approaches run in O(V + E) time and O(V) auxiliary space.",
+    "key_concepts": ["DFS", "recursion stack", "back edge", "O(V + E)"]
+  },
+  {
+    "id": "dsa-03",
+    "stream": "Computer Science",
+    "subject": "DSA",
+    "topic": "Dynamic Programming",
+    "difficulty": "Hard",
+    "question": "Explain how you would design an LRU Cache with O(1) get and put operations.",
+    "reference_answer": "Combine a hash map (key to node) with a doubly linked list ordered by recency. On get or put, move the accessed node to the head in O(1); when capacity is exceeded, evict the tail node in O(1) and delete its key from the hash map.",
+    "key_concepts": ["hash map", "doubly linked list", "O(1) eviction", "recency order"]
+  },
+  {
+    "id": "sql-01",
+    "stream": "Computer Science",
+    "subject": "SQL",
+    "topic": "Joins & Filtering",
+    "difficulty": "Easy",
+    "question": "What is the difference between INNER JOIN and LEFT JOIN in SQL?",
+    "reference_answer": "INNER JOIN returns only rows that have matching keys in both tables. LEFT JOIN returns all rows from the left table and the matched rows from the right table, filling NULLs where no match exists.",
+    "key_concepts": ["INNER JOIN", "LEFT JOIN", "NULL padding"]
+  },
+  {
+    "id": "sql-02",
+    "stream": "Computer Science",
+    "subject": "SQL",
+    "topic": "Aggregations",
+    "difficulty": "Medium",
+    "question": "What is the difference between WHERE and HAVING in SQL, and in what order are they evaluated?",
+    "reference_answer": "WHERE filters individual rows before GROUP BY aggregation occurs, whereas HAVING filters grouped rows after GROUP BY and aggregate functions (like COUNT or SUM) have been computed.",
+    "key_concepts": ["row filtering", "GROUP BY", "aggregate filtering", "execution order"]
+  },
+  {
+    "id": "sql-03",
+    "stream": "Computer Science",
+    "subject": "SQL",
+    "topic": "Window Functions",
+    "difficulty": "Hard",
+    "question": "How do RANK(), DENSE_RANK(), and ROW_NUMBER() differ when partitioning query results?",
+    "reference_answer": "ROW_NUMBER() assigns a unique sequential integer to every row even on ties. RANK() assigns the same rank to ties but leaves gaps in subsequent ranks. DENSE_RANK() assigns the same rank to ties without leaving gaps.",
+    "key_concepts": ["window function", "ties", "rank gaps", "PARTITION BY"]
+  },
+  {
+    "id": "oop-01",
+    "stream": "Computer Science",
+    "subject": "OOP",
+    "topic": "Core Pillars",
+    "difficulty": "Easy",
+    "question": "Explain the four core principles of Object-Oriented Programming with a brief example.",
+    "reference_answer": "Encapsulation bundles data and methods while hiding internal state; Abstraction exposes essential behavior while hiding implementation details; Inheritance enables reusing and extending a base class; Polymorphism allows objects of different subclasses to respond to the same interface.",
+    "key_concepts": ["Encapsulation", "Abstraction", "Inheritance", "Polymorphism"]
+  },
+  {
+    "id": "oop-02",
+    "stream": "Computer Science",
+    "subject": "OOP",
+    "topic": "Design Principles",
+    "difficulty": "Medium",
+    "question": "Why is composition often preferred over inheritance in object-oriented design?",
+    "reference_answer": "Inheritance creates tight coupling between parent and child classes and can break encapsulation when parent behavior changes. Composition delegates behavior to injected collaborator objects, making dependencies explicit, swappable at runtime, and easier to test.",
+    "key_concepts": ["loose coupling", "composition", "delegation", "flexibility"]
+  },
+  {
+    "id": "oop-03",
+    "stream": "Computer Science",
+    "subject": "OOP",
+    "topic": "SOLID Principles",
+    "difficulty": "Hard",
+    "question": "Explain the Liskov Substitution Principle and give an example of how it can be violated.",
+    "reference_answer": "LSP states that subtypes must be substitutable for their base types without altering expected program correctness. A classic violation is making Square inherit from Rectangle when setting width independently alters height, breaking callers that assume width and height are independent.",
+    "key_concepts": ["LSP", "behavioral subtyping", "SOLID", "invariants"]
+  },
+  {
+    "id": "web-01",
+    "stream": "Computer Science",
+    "subject": "Web Development",
+    "topic": "Browser & HTTP",
+    "difficulty": "Easy",
+    "question": "What is CORS, and why do browsers enforce the Same-Origin Policy?",
+    "reference_answer": "The Same-Origin Policy prevents scripts on one origin from reading sensitive responses from another origin. CORS (Cross-Origin Resource Sharing) uses server response headers like Access-Control-Allow-Origin to explicitly opt specific trusted origins into cross-origin requests.",
+    "key_concepts": ["Same-Origin Policy", "origin", "Access-Control-Allow-Origin", "preflight"]
+  },
+  {
+    "id": "web-02",
+    "stream": "Computer Science",
+    "subject": "Web Development",
+    "topic": "React & State",
+    "difficulty": "Medium",
+    "question": "Why are keys important when rendering lists in React, and why should array indices be avoided as keys?",
+    "reference_answer": "Keys help React's reconciliation algorithm uniquely identify list items across renders. Using array indices breaks component state and causes unnecessary DOM mutations whenever items are reordered, inserted, or deleted.",
+    "key_concepts": ["reconciliation", "stable identity", "list reordering"]
+  },
+  {
+    "id": "web-03",
+    "stream": "Computer Science",
+    "subject": "Web Development",
+    "topic": "Performance & Caching",
+    "difficulty": "Hard",
+    "question": "Compare localStorage, sessionStorage, and HttpOnly cookies for storing authentication tokens.",
+    "reference_answer": "localStorage and sessionStorage are accessible via JavaScript, making stored tokens vulnerable to XSS attacks. HttpOnly cookies cannot be read by JavaScript, mitigating XSS token theft, though they require CSRF protection such as SameSite attributes or CSRF tokens.",
+    "key_concepts": ["XSS", "CSRF", "HttpOnly", "SameSite"]
+  },
+  {
+    "id": "aiml-01",
+    "stream": "Computer Science",
+    "subject": "AI/ML",
+    "topic": "Model Evaluation",
+    "difficulty": "Easy",
+    "question": "What is the difference between precision and recall, and when is recall more important?",
+    "reference_answer": "Precision is the fraction of positive predictions that are actually correct (TP / (TP + FP)). Recall is the fraction of actual positives correctly identified (TP / (TP + FN)). Recall is critical when false negatives are costly, such as medical disease screening or fraud detection.",
+    "key_concepts": ["precision", "recall", "false negatives", "confusion matrix"]
+  },
+  {
+    "id": "aiml-02",
+    "stream": "Computer Science",
+    "subject": "AI/ML",
+    "topic": "Generalization",
+    "difficulty": "Medium",
+    "question": "How do you diagnose overfitting vs. underfitting, and what techniques address each?",
+    "reference_answer": "Overfitting shows low training error but high validation error; address it with more data, regularization (L1/L2, dropout), or simpler models. Underfitting shows high error on both training and validation sets; address it with a more expressive model, better features, or reduced regularization.",
+    "key_concepts": ["bias-variance tradeoff", "validation error", "regularization"]
+  },
+  {
+    "id": "aiml-03",
+    "stream": "Computer Science",
+    "subject": "AI/ML",
+    "topic": "Deep Learning",
+    "difficulty": "Hard",
+    "question": "Why does the self-attention mechanism in Transformers scale quadratically with sequence length, and how is it computed?",
+    "reference_answer": "Self-attention computes dot products between every query and every key token (Q K^T / sqrt(d_k)), producing an N x N attention weight matrix for sequence length N. That matrix multiplication and softmax require O(N^2) time and memory.",
+    "key_concepts": ["Query-Key-Value", "scaled dot-product", "O(N^2) complexity"]
+  },
+  {
+    "id": "it-01",
+    "stream": "IT",
+    "subject": "DBMS",
+    "topic": "Relational Design",
+    "difficulty": "Easy",
+    "question": "What is a foreign key constraint, and how does it maintain referential integrity?",
+    "reference_answer": "A foreign key links a column in one table to a primary or unique key in another table. It prevents inserting orphan records that reference nonexistent parent rows and controls cascading updates or deletes.",
+    "key_concepts": ["referential integrity", "primary key", "cascade"]
+  },
+  {
+    "id": "it-02",
+    "stream": "IT",
+    "subject": "Computer Networks",
+    "topic": "Routing & Addressing",
+    "difficulty": "Medium",
+    "question": "What is the purpose of NAT (Network Address Translation) in IPv4 networks?",
+    "reference_answer": "NAT maps private internal IP addresses to one or more public IP addresses at the router boundary, conserving limited IPv4 address space and hiding internal host topologies from the public internet.",
+    "key_concepts": ["private IP", "public IP", "IPv4 conservation", "port mapping"]
+  },
+  {
+    "id": "it-03",
+    "stream": "IT",
+    "subject": "Web Development",
+    "topic": "REST APIs",
+    "difficulty": "Easy",
+    "question": "What makes an HTTP method idempotent, and which REST methods are idempotent?",
+    "reference_answer": "An operation is idempotent if making multiple identical requests produces the same server state as a single request. GET, PUT, and DELETE are idempotent by specification, whereas POST is generally not idempotent.",
+    "key_concepts": ["idempotency", "GET", "PUT", "DELETE", "POST"]
+  },
+  {
+    "id": "it-04",
+    "stream": "IT",
+    "subject": "Java",
+    "topic": "Exception Handling",
+    "difficulty": "Medium",
+    "question": "What is the difference between checked and unchecked exceptions in Java?",
+    "reference_answer": "Checked exceptions (subclasses of Exception excluding RuntimeException) must be declared with throws or caught at compile time. Unchecked exceptions (subclasses of RuntimeException and Error) are not checked at compile time and typically indicate programming errors.",
+    "key_concepts": ["checked exception", "RuntimeException", "compile-time check"]
+  },
+  {
+    "id": "it-05",
+    "stream": "IT",
+    "subject": "Python",
+    "topic": "Error Handling",
+    "difficulty": "Easy",
+    "question": "How do try, except, else, and finally blocks execute in Python?",
+    "reference_answer": "try runs the guarded code; except handles matching exceptions; else runs only if no exception occurred in try; and finally always runs regardless of whether an exception was raised or handled, making it ideal for cleanup.",
+    "key_concepts": ["try-except", "else clause", "finally cleanup"]
+  }
+]
